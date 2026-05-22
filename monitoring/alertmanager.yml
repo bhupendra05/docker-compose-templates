@@ -1,0 +1,17 @@
+global:
+  resolve_timeout: 5m
+  # slack_api_url: 'https://hooks.slack.com/services/YOUR/SLACK/WEBHOOK'
+
+route:
+  group_by: ["alertname"]
+  group_wait: 10s
+  group_interval: 10m
+  repeat_interval: 1h
+  receiver: "default"
+
+receivers:
+  - name: "default"
+    # Uncomment and configure your notification channel:
+    # slack_configs:
+    #   - channel: '#alerts'
+    #     text: '{{ range .Alerts }}{{ .Annotations.summary }}{{ end }}'

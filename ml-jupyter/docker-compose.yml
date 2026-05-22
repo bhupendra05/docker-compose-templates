@@ -1,0 +1,51 @@
+version: "3.9"
+
+# JupyterLab + GPU support (optional) for ML development
+#
+# CPU:  docker compose up -d
+# GPU:  docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d
+#
+# JupyterLab → http://localhost:8888 (check logs for token)
+# MLflow     → http://localhost:5000
+
+services:
+  jupyter:
+    image: jupyter/tensorflow-notebook:latest
+    container_name: jupyter
+    restart: unless-stopped
+    environment:
+      JUPYTER_ENABLE_LAB: "yes"
+      JUPYTER_TOKEN: ${JUPYTER_TOKEN:-}   # empty = auto-generate (see logs)
+      GRANT_SUDO: "yes"
+    volumes:
+      - ./notebooks:/home/jovyan/work
+      - jupyter_data:/home/jovyan/.jupyter
+    ports:
+      - "${JUPYTER_PORT:-8888}:8888"
+    networks:
+      - ml_net
+
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:latest
+    container_name: mlflow
+    restart: unless-stopped
+    command: >
+      mlflow server
+      --host 0.0.0.0
+      --port 5000
+      --backend-store-uri sqlite:///mlflow.db
+      --default-artifact-root /mlflow/artifacts
+    volumes:
+      - mlflow_data:/mlflow
+    ports:
+      - "${MLFLOW_PORT:-5000}:5000"
+    networks:
+      - ml_net
+
+volumes:
+  jupyter_data:
+  mlflow_data:
+
+networks:
+  ml_net:
+    driver: bridge
